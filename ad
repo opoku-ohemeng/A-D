@@ -1,0 +1,62 @@
+pip install matplotlib numpy pillow
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation, PillowWriter
+
+# Setup figure and axes
+fig, ax = plt.subplots()
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 50)
+ax.set_title("Autonomous driving")
+
+# Road and obstacles
+road = plt.Rectangle((0, 20), 100, 10, color='gray')
+obstacles = [
+    plt.Circle((30, 25), 2, color='red'),
+    plt.Circle((60, 25), 2, color='red'),
+    plt.Circle((80, 25), 2, color='red')
+]
+car1, = ax.plot([], [], 'bo', markersize=10)  # Blue car (left to right)
+car2, = ax.plot([], [], 'ko', markersize=10)  # Black car (right to left)
+
+# Add static elements
+ax.add_patch(road)
+for obs in obstacles:
+    ax.add_patch(obs)
+
+# Car 1 path (left to right)
+def car1_path(t):
+    x = t
+    if 25 < x < 35 or 56 < x < 64 or 76 < x < 84:
+        y = 21  # steer around obstacle
+    else:
+        y = 23.5  # center of road
+    return x, y
+
+# Car 2 path (right to left)
+def car2_path(t):
+    x = 100 - t
+    if 76 < x < 84 or 56 < x < 64 or 25 < x < 35:
+        y = 29  # steer around obstacle
+    else:
+        y = 27.5  # center of road
+    return x, y
+
+# Animation update function
+def update(frame):
+    x1, y1 = car1_path(frame)
+    x2, y2 = car2_path(frame)
+    car1.set_data([x1], [y1])
+    car2.set_data([x2], [y2])
+    return car1, car2
+
+# Create animation (10 seconds at 30 FPS = 300 frames)
+ani = FuncAnimation(fig, update, frames=np.linspace(0, 100, 300), blit=True)
+
+# Close figure before saving
+plt.close(fig)
+
+# Save animation as GIF
+ani.save("car_navigation.gif", writer=PillowWriter(fps=30))
